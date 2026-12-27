@@ -25,10 +25,10 @@ Shows the navigation map of the phone (Waze, Apple Maps, Google Maps) in the VW 
 
 | Software (STD2Nav) | State |
 |---|---|
-| **MST2_EU_VW_P0879D**, MU 0879 | Used in a car with 0.11. 0.17 has been tested in the simulator and is not yet confirmed in the car |
-| **MST2_EU_VW_P0867D**, MU 0867 | Compared with the firmware file by file and tested in the simulator, **not yet tried in a car** |
+| **MST2_EU_VW_P0879D**, MU 0879 | Tried in the car | CarPlay with Waze, Apple Maps and Google Maps (iPhone 13 Pro, iPhone 18 Pro), Android Auto |
+| **MST2_EU_VW_P0867D**, MU 0867 | Tried in the car | CarPlay with Waze, Apple Maps and Google Maps ( iPhone 18 Pro), Android Auto |
 | **MST2_EU_VW_P0883D**, MU 0883 | Compared and simulated like P0867D, **not yet tried in a car**. Uses the Android Auto library that tetesh made for MU 0883, which they list as not yet tested in a vehicle either |
-| **MST2_EU_VW_P0891D**, MU 0891 | Compared and simulated like P0867D, **not yet tried in a car**. Same CarPlay and Android Auto libraries as P0879D |
+| **MST2_EU_VW_P0891D**, MU 0891 | Tried in the car | CarPlay with Waze, Apple Maps and Google Maps (iPhone 13 Pro, iPhone 18 Pro), Android Auto |
 | Other STD2Nav versions | Recognised by the installer if they fit, see below. Never tried. |
 
 **The installer finds out by itself what it is running on.** It never installs on something it does not understand:
