@@ -13,22 +13,26 @@ Arată harta de navigație a telefonului (Waze, Apple Maps, Google Maps) în cea
 *În mers. [Filmarea](docs/video/car-google-maps.mp4) (fără sunet).*
 
 > [!WARNING]
-> **Versiune beta, testată într-o singură mașină, cu un singur firmware.** Alte versiuni sunt recunoscute, dar nimeni nu a mers încă cu ele. Înlocuiește programe de pe unitate. Dacă nu știi cum ai recupera unitatea, nu instala. Fără garanție, totul pe răspunderea ta. Fără legătură cu VW, Aptiv/Delphi, Apple, Google sau Waze.
+> **Versiune beta.** Testată pe mai multe mașini și firmware-uri (vezi tabelul de mai jos), dar înlocuiește programe de pe unitate. Dacă nu știi cum ai recupera unitatea, nu instala. Fără garanție, totul pe răspunderea ta. Fără legătură cu VW, Aptiv/Delphi, Apple, Google sau Waze.
+
+> [!NOTE]
+> Totul a fost pus la punct testând direct pe mașini și citind jurnalele proprii ale unității, apoi reparând de acolo. **Versiunile noi de soft nu se mai publică aici** — pe GitHub rămâne 0.17, iar versiunile mai noi se oferă doar la cerere.
 
 ## Compatibilitate
 
 | | Suportat |
 |---|---|
 | Unitate | Delphi MST2 cu navigație de fabrică (**STD2Nav**), vezi versiunile de mai jos |
-| Ceasuri | AID de 12,3", testat cu **3G0920791C**, HW 407, SW 3195 |
+| Ceasuri | AID de 12,3" (testat cu **3G0920791C**, HW 407, SW 3195) și 10,25" AID 2, ambele încercate în mașină |
 | Încercat în mașină | CarPlay cu Waze, Apple Maps și Google Maps (iPhone 13 Pro, iPhone 18 Pro), Android Auto |
 
 | Software (STD2Nav) | Stadiu |
 |---|---|
-| **MST2_EU_VW_P0879D**, MU 0879 | Folosit în mașină cu 0.11. 0.17 este testat în simulator și încă neconfirmat în mașină |
-| **MST2_EU_VW_P0867D**, MU 0867 | Comparat fișier cu fișier cu firmware-ul și testat în simulator, **încă neîncercat în mașină** |
-| **MST2_EU_VW_P0883D**, MU 0883 | Comparat și simulat la fel ca P0867D, **încă neîncercat în mașină**. Folosește biblioteca Android Auto făcută de tetesh pentru MU 0883, trecută și la ei ca netestată încă în mașină |
-| **MST2_EU_VW_P0891D**, MU 0891 | Comparat și simulat la fel ca P0867D, **încă neîncercat în mașină**. Aceleași biblioteci CarPlay și Android Auto ca la P0879D |
+| **MST2_EU_VW_P0879D**, MU 0879 | Încercat în mașină, merge. CarPlay cu Waze, Apple Maps și Google Maps (iPhone 13 Pro, iPhone 18 Pro) și Android Auto. Mașina pe care a fost făcut. |
+| **MST2_EU_VW_P0867D**, MU 0867 | Încercat în mașină, merge. CarPlay și Android Auto, pe ceas de 12,3" și pe unul de 10,25" AID 2. |
+| **MST2_EU_VW_P0883D**, MU 0883 | Încercat în mașină, merge. CarPlay și Android Auto. |
+| **MST2_EU_VW_P0891D**, MU 0891 | Încercat în mașină, merge. CarPlay cu Waze, Apple Maps și Google Maps și Android Auto. |
+| **MST2_EU_VW_P9122D**, MU 0842 | Recunoscut și comparat cu firmware-ul fișier cu fișier, **încă neîncercat în mașină**. Doar ceas de 12,3". |
 | Alte versiuni STD2Nav | Recunoscute de programul de instalare dacă se potrivesc, vezi mai jos. Neîncercate. |
 
 **Programul de instalare află singur pe ce rulează.** Nu instalează niciodată pe ceva ce nu înțelege:
@@ -43,7 +47,21 @@ Arată harta de navigație a telefonului (Waze, Apple Maps, Google Maps) în cea
 
 *Mașina pe care a fost făcut: MST2_EU_VW_P0879D, MU 0879, unitatea 3Q0035874C. Pe unitate: Actualizare softw. > Versiuni.*
 
-Nu sunt suportate unitățile fără navigație de fabrică (STD2, STD2Plus), pentru că harta telefonului ia locul imaginii hărții de fabrică. Pentru STD2Plus vezi [tetesh/mst2-delphi-mod](https://github.com/tetesh/mst2-delphi-mod). Ceasurile de 10,25" nu au fost încercate.
+Nu sunt suportate unitățile fără navigație de fabrică (STD2, STD2Plus), pentru că harta telefonului ia locul imaginii hărții de fabrică. Pentru STD2Plus vezi [tetesh/mst2-delphi-mod](https://github.com/tetesh/mst2-delphi-mod). Au fost încercate în mașină atât ceasurile de 12,3", cât și cele de 10,25" AID 2.
+
+### Alte mașini și vederi
+
+<img src="docs/images/cluster-12inch-dials.jpg" width="420" alt="Ceas de 12,3 inch, cadranele cu harta la mijloc">
+
+*Ceas de 12,3": cele două cadrane cu harta telefonului la mijloc.*
+
+<img src="docs/images/cluster-10inch-song.jpg" width="330" alt="Ceas de 10,25 inch AID 2, harta pe tot ecranul cu melodia"> <img src="docs/images/cluster-10inch-dials.jpg" width="330" alt="Ceas de 10,25 inch AID 2, cadranele cu harta">
+
+*Ceas de 10,25" AID 2 (MST2_EU_VW_P0867D): harta pe tot ecranul cu melodia curentă și vederea cu două cadrane.*
+
+<img src="docs/images/cluster-turn.jpg" width="220" alt="Indicație de viraj în ceasuri"> <img src="docs/images/menu-aanav.jpg" width="330" alt="Meniul verde, ecranul aanav"> <img src="docs/images/cpu-ram.jpg" width="330" alt="Pagina CPU și RAM din meniul verde">
+
+*Indicația de viraj în ceasuri; meniul verde (`aanav`); pagina CPU/RAM (aici telefonul trimite 15 imagini/s, iar ceasul ia 11/s).*
 
 ## Ce îți trebuie
 

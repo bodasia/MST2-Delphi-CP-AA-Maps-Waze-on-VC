@@ -13,22 +13,26 @@ Shows the navigation map of the phone (Waze, Apple Maps, Google Maps) in the VW 
 *While driving. [Video](docs/video/car-google-maps.mp4) (no sound).*
 
 > [!WARNING]
-> **Beta, tested in one car with one firmware.** Other versions are recognised, but nobody has driven with them yet. It replaces programs on the head unit. If you do not know how you would recover the unit, do not install it. No warranty, everything is at your own risk. Not affiliated with VW, Aptiv/Delphi, Apple, Google or Waze.
+> **Beta.** Tested on several cars and firmwares (see the table below), but it replaces programs on the head unit. If you do not know how you would recover the unit, do not install it. No warranty, everything is at your own risk. Not affiliated with VW, Aptiv/Delphi, Apple, Google or Waze.
+
+> [!NOTE]
+> This was worked out by testing directly in cars and reading the unit's own logs, then fixing from there. **New software versions are no longer published here** — version 0.17 stays as the public download, and newer builds are shared on request only.
 
 ## Compatibility
 
 | | Supported |
 |---|---|
 | Head unit | Delphi MST2 with factory navigation (**STD2Nav**), see the versions below |
-| Cluster | 12.3" AID, tested with **3G0920791C**, HW 407, SW 3195 |
+| Cluster | 12.3" AID (tested with **3G0920791C**, HW 407, SW 3195) and 10.25" AID 2, both tried in the car |
 | Tried in the car | CarPlay with Waze, Apple Maps and Google Maps (iPhone 13 Pro, iPhone 18 Pro), Android Auto |
 
 | Software (STD2Nav) | State |
 |---|---|
-| **MST2_EU_VW_P0879D**, MU 0879 | Tried in the car | CarPlay with Waze, Apple Maps and Google Maps (iPhone 13 Pro, iPhone 18 Pro), Android Auto |
-| **MST2_EU_VW_P0867D**, MU 0867 | Tried in the car | CarPlay with Waze, Apple Maps and Google Maps ( iPhone 18 Pro), Android Auto |
-| **MST2_EU_VW_P0883D**, MU 0883 | Compared and simulated like P0867D, **not yet tried in a car**. Uses the Android Auto library that tetesh made for MU 0883, which they list as not yet tested in a vehicle either |
-| **MST2_EU_VW_P0891D**, MU 0891 | Tried in the car | CarPlay with Waze, Apple Maps and Google Maps (iPhone 13 Pro, iPhone 18 Pro), Android Auto |
+| **MST2_EU_VW_P0879D**, MU 0879 | Tried in the car, works. CarPlay with Waze, Apple Maps and Google Maps (iPhone 13 Pro, iPhone 18 Pro) and Android Auto. The car it was made in. |
+| **MST2_EU_VW_P0867D**, MU 0867 | Tried in the car, works. CarPlay and Android Auto, on a 12.3" and on a 10.25" AID 2 cluster. |
+| **MST2_EU_VW_P0883D**, MU 0883 | Tried in the car, works. CarPlay and Android Auto. |
+| **MST2_EU_VW_P0891D**, MU 0891 | Tried in the car, works. CarPlay with Waze, Apple Maps and Google Maps, and Android Auto. |
+| **MST2_EU_VW_P9122D**, MU 0842 | Recognised and compared with the firmware file by file, **not yet tried in a car**. 12.3" cluster only. |
 | Other STD2Nav versions | Recognised by the installer if they fit, see below. Never tried. |
 
 **The installer finds out by itself what it is running on.** It never installs on something it does not understand:
@@ -43,7 +47,21 @@ Shows the navigation map of the phone (Waze, Apple Maps, Google Maps) in the VW 
 
 *The car it was made in: MST2_EU_VW_P0879D, MU 0879, unit 3Q0035874C. On the unit: software update > versions.*
 
-Not supported: units without factory navigation (STD2, STD2Plus), because the phone's map takes the place of the factory map picture. For STD2Plus have a look at [tetesh/mst2-delphi-mod](https://github.com/tetesh/mst2-delphi-mod). The 10.25" cluster has not been tried.
+Not supported: units without factory navigation (STD2, STD2Plus), because the phone's map takes the place of the factory map picture. For STD2Plus have a look at [tetesh/mst2-delphi-mod](https://github.com/tetesh/mst2-delphi-mod). Both the 12.3" and the 10.25" AID 2 cluster have been tried in the car.
+
+### More cars and views
+
+<img src="docs/images/cluster-12inch-dials.jpg" width="420" alt="12.3 inch cluster, dials with the map in the middle">
+
+*12.3" cluster: the two dials with the phone's map in the middle.*
+
+<img src="docs/images/cluster-10inch-song.jpg" width="330" alt="10.25 inch AID 2, full map with the song"> <img src="docs/images/cluster-10inch-dials.jpg" width="330" alt="10.25 inch AID 2, dials with the map">
+
+*10.25" AID 2 cluster (MST2_EU_VW_P0867D): the full map with the current song, and the two-dial view.*
+
+<img src="docs/images/cluster-turn.jpg" width="220" alt="Turn-by-turn in the cluster"> <img src="docs/images/menu-aanav.jpg" width="330" alt="The green menu, screen aanav"> <img src="docs/images/cpu-ram.jpg" width="330" alt="CPU and RAM page in the green menu">
+
+*Turn-by-turn in the cluster; the green menu (`aanav`); the CPU/RAM page (here the phone sends 15 pictures/s and the cluster takes 11/s).*
 
 ## What you need
 
