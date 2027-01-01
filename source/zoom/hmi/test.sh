@@ -51,13 +51,22 @@ public class Check implements NavigationService {
         map.scale(stock,-1,42);
         counts("00000001 00000001");
         assert stock.calls == 2;
+        // A reader that opened the old snapshot must still see all its bytes.
+        java.io.FileInputStream old = new java.io.FileInputStream("counts");
         wheel.accept(127);
-        wheel.accept(0);
+        counts("00000002+00000001");
+        byte[] previous = new byte[18];
+        new java.io.DataInputStream(old).readFully(previous);
+        old.close();
+        assert new String(previous, "US-ASCII").equals("00000001 00000001\n");
         Thread.sleep(350);
+        counts("00000002+00000001");
+        wheel.accept(0);
         counts("00000002 00000001");
         wheel.accept(-128);
-        Thread.sleep(2200);
-        counts("00000002 00000009");
+        counts("00000002-00000002");
+        wheel.accept(1);
+        counts("00000003 00000002");
         System.out.println("MapScale overlay and wheel tests passed");
     }
 }

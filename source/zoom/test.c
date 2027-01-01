@@ -153,5 +153,35 @@ int main(void)
     assert(POLL(1280,2,14,1,"00000006 00000003\n")==ZOOM_IDLE);
     assert(POLL(1330,2,15,0,"00000007 00000003\n")==ZOOM_IDLE);
     assert(POLL(1380,0,16,1,"00000008 00000003\n")==ZOOM_IDLE);
+    /* The encoder resumes after 500 ticks, before the next poll.
+     * Neither a queued second step nor a new counter from the gap may leak. */
+    w = (struct zoom_worker){0};
+    assert(POLL(0,1,1,1,"00000000 00000000\n")==ZOOM_IDLE);
+    assert(POLL(50,1,2,1,"00000000 00000000\n")==ZOOM_IDLE);
+    assert(POLL(540,1,2,1,"00000002 00000000\n")==ZOOM_IN);
+    assert(w.state.pending==1);
+    assert(POLL(610,1,3,1,"00000003 00000000\n")==ZOOM_IDLE);
+    assert(POLL(730,1,4,1,"00000003 00000000\n")==ZOOM_IDLE);
+    assert(POLL(800,1,5,1,"00000004 00000000\n")==ZOOM_IN);
+
+    /* A hold crossing a generation boundary stays inert until a fresh press. */
+    assert(POLL(1100,1,6,1,"00000005+00000000\n")==ZOOM_IN);
+    assert(POLL(1150,2,7,1,"00000005+00000000\n")==ZOOM_IDLE);
+    assert(POLL(1200,2,8,1,"00000005+00000000\n")==ZOOM_IDLE);
+    assert(POLL(1500,2,9,1,"00000005+00000000\n")==ZOOM_IDLE);
+    assert(POLL(1600,2,10,1,"00000005-00000001\n")==ZOOM_OUT);
+    for (unsigned i=1; i<=7; ++i)
+        assert(POLL(1600+i*239,2,10+i,1,"00000005-00000001\n")==ZOOM_OUT);
+    assert(POLL(3600,2,18,1,"00000005-00000001\n")==ZOOM_IDLE);
+    assert(POLL(3900,2,19,1,"00000006+00000001\n")==ZOOM_IN);
+    assert(POLL(4000,2,20,1,"00000006 00000001\n")==ZOOM_IDLE);
+    assert(POLL(4200,2,21,1,"00000006 00000001\n")==ZOOM_IDLE);
+    assert(POLL(4500,2,22,1,"00000007+00000001\n")==ZOOM_IN);
+    assert(POLL(4700,2,23,1,"00000007-00000002\n")==ZOOM_OUT);
+    assert(POLL(4900,2,24,1,"00000007-00000002\n")==ZOOM_IDLE);
+    assert(POLL(5000,2,25,1,"00000007-00000002\n")==ZOOM_OUT);
+    assert(POLL(5100,2,26,1,"00000007?00000002\n")==ZOOM_IDLE);
+    assert(POLL(5400,2,27,1,"00000007-00000002\n")==ZOOM_IDLE);
+    assert(POLL(5700,2,28,1,"00000007-00000002\n")==ZOOM_IDLE);
     puts("Cluster zoom state and command tests passed");
 }

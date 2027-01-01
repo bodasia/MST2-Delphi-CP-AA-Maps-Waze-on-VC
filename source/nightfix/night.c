@@ -138,7 +138,7 @@ static void wheel_tick(void *video, uint32_t now, int shown)
     int ok = zoom_read(AANAV_PIC_PATH, header, sizeof header) == (int)sizeof header &&
              FIELD(magic) == AANAV_PIC_MAGIC && FIELD(version) == AANAV_PIC_VERSION &&
              FIELD(cp_generation) && FIELD(reading) && FIELD(reading) <= 3;
-    int n = ok ? zoom_read(WHEEL_ZOOM_PATH, counts, sizeof counts) : -1;
+    int n = ok ? zoom_read(AANAV_ZOOM_PATH, counts, sizeof counts) : -1;
     int dir = zoom_sample(w, now, video, ok ? FIELD(cp_generation) : 0,
                           ok ? FIELD(put) : 0, ok, counts, n);
 #undef FIELD

@@ -139,19 +139,20 @@ if phn == 4:
     # Drive the real session worker, command builder and pinned send_command.
     uc.mem_write(B+REC+60,struct.pack('<22I',*cf))
     log.clear()
-    def wheel(at, generation, put, up, down):
+    def wheel(at, generation, put, up, down, marker=' '):
         header = [0]*28
         header[0],header[1],header[10],header[14],header[27] = 0x50564e41,2,1,put,generation
         wheel_files['/dev/shmem/aanav.pic'] = (11,struct.pack('<28I',*header))
-        wheel_files['/dev/shmem/mst2-eu-zoom'] = (12,('%08d %08d\n'%(up,down)).encode())
+        wheel_files['/dev/shmem/aanav.zoom'] = (12,('%08d%s%08d\n'%(up,marker,down)).encode())
         round_(t+20000+at)
     wheel(0,1,10,5,0)
     wheel(100,1,11,5,0)
     wheel(200,1,12,6,0)
-    wheel(450,1,13,6,1)
-    wheel(550,0,14,7,1)
-    wheel(650,2,15,8,1)
-    wheel(750,2,16,9,1)
+    wheel(450,1,13,6,1,'-')
+    wheel(550,0,14,6,1,'-')
+    wheel(650,2,15,6,1,'-')
+    wheel(750,2,16,6,1,'-')
+    wheel(1050,2,17,6,1,'-')  # A stale marker cannot restart the hold.
     assert [cmd for _,cmd in log] == [
         {'type':'changeMapZoomLevel', 'params':{'uuid':'bc992b19-a90b-4144-948f-080298f37865','zoomDirection':d}}
         for d in (0,1)], log
