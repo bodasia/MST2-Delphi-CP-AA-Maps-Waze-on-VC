@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include "wheel.h"
+#include "session.h"
 #include <stdlib.h>
 #include <assert.h>
 #include <stdio.h>
@@ -134,5 +135,23 @@ int main(void)
     SAMPLE(3300,1,"00000006 00000001\nX",0);
     assert(unlink(path)==0);
     assert(wheel_poll_path(&reader,&z,3400,1,path)==0 && submits==10);
+    /* Worker observes the actual encoder, not just a negotiated stream. */
+    struct zoom_worker w = {0};
+#define POLL(t,g,p,r,counts) zoom_sample(&w,t,&submits,g,p,r,counts,sizeof(counts)-1)
+    assert(POLL(0,1,7,1,"00000000 00000000\n")==ZOOM_IDLE);
+    assert(POLL(50,1,7,1,"00000001 00000000\n")==ZOOM_IDLE);
+    assert(POLL(100,1,8,1,"00000001 00000000\n")==ZOOM_IDLE);
+    assert(POLL(150,1,9,1,"00000003 00000000\n")==ZOOM_IN);
+    assert(POLL(200,1,9,1,"00000003 00000000\n")==ZOOM_IDLE);
+    assert(POLL(330,1,9,1,"00000003 00000000\n")==ZOOM_IN);
+    assert(POLL(520,1,10,1,"00000003 00000001\n")==ZOOM_OUT);
+    assert(POLL(570,1,11,1,"00000003 00000002\n")==ZOOM_IDLE);
+    assert(POLL(620,2,12,1,"00000003 00000002\n")==ZOOM_IDLE);
+    assert(POLL(720,2,13,1,"00000003 00000003\n")==ZOOM_IDLE);
+    assert(POLL(920,2,13,1,"00000004 00000003\n")==ZOOM_IN);
+    assert(POLL(1230,2,13,1,"00000005 00000003\n")==ZOOM_IDLE);
+    assert(POLL(1280,2,14,1,"00000006 00000003\n")==ZOOM_IDLE);
+    assert(POLL(1330,2,15,0,"00000007 00000003\n")==ZOOM_IDLE);
+    assert(POLL(1380,0,16,1,"00000008 00000003\n")==ZOOM_IDLE);
     puts("Cluster zoom state and command tests passed");
 }

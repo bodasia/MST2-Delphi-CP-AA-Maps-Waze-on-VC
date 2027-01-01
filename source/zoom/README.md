@@ -1,33 +1,58 @@
-# Cluster map zoom prototype
+# Steering-wheel zoom — experimental CarPlay build
 
-This host-tested module translates signed MapScale input into CarPlay
-changeMapZoomLevel dictionaries. It uses the cp_cf interface from nightfix.
-The SD image and production build are unchanged.
+The feature is off by default. It targets the instrument cluster, not the
+centre display. It does not change Android Auto. The checked-in SD image
+does not include this feature.
 
-Protocol reference: [1mikew's research](https://github.com/1mikew/mst2-altscreen-carplay/blob/main/docs/CLUSTER-ZOOM.md).
-This is an independent implementation. The reference leaves phone behavior open.
+    NavSD MapScale → original NavigationService → Wheel observer
+    → /dev/shmem/mst2-eu-zoom → CarPlay worker → changeMapZoomLevel
 
-## Test from this directory
+The Java overlay observes the signed first argument after a successful
+setMapScaleSteps(int) or setMapScaleSteps(int,int) call. It does not consume
+buttons or suppress factory navigation. A step is +1 or -1. A hold (127 or
+-128) sends one step immediately, then up to seven more at 250 ms intervals.
+Zero stops repeats. The control is the vehicle's normal map-scale gesture;
+there is no reassignment of volume keys.
 
-    cc -std=c11 -Wall -Wextra -Werror -pedantic test.c -o /tmp/test-zoom
+The worker reads two eight-digit decimal counters separated by a space and
+terminated by LF. It waits for the CarPlay bridge to report a live generation
+and for the factory encoder to copy frames. The first valid sample is a
+baseline. Missing or invalid input, loss of visibility, a session change or
+a stalled encoder discards pending input. The worker uses the pinned
+library's cluster UUID and its existing send_command path. Direction 0 is
+in, 1 is out. The 180-tick rate limit is about 189 ms on the worker clock.
+The host-only navsd.h and wheel.h adapters are alternatives, not extra inputs.
+
+## Build for a bench
+
+Follow [the native prerequisites](../../docs/BUILDING.md). From source/:
+
+    AANAV_WHEEL_ZOOM=1 ./build.sh
+    JAVA_HOME=/path/to/jdk8 sh zoom/hmi/build.sh /path/to/MIBHMI.jar out/aanav-wheel.jar
+
+Use the HMI jar from the exact firmware under test. The offline tool refuses
+missing or unknown service calls and already instrumented classes. It builds
+an overlay with only MapScale and the observer. Keep the generated firmware
+class private. Load the overlay before stock MapScale on the bench HMI class
+path. Do not combine it with another WheelZoom producer. The SD installer
+does not install the overlay or change the NavIgnore jar. Use the matching
+bridge and capture library together. The experimental ELF adds a separate
+read/execute segment; QNX loader compatibility still needs a device test.
+
+## Tests from source/
+
+    cc -std=c11 -Wall -Wextra -Werror -pedantic zoom/test.c -o /tmp/test-zoom
     /tmp/test-zoom
+    JAVA_HOME=/path/to/jdk8 sh zoom/hmi/test.sh
+    AANAV_WHEEL_ZOOM=1 python3 nightfix/fix.py inputs/tetesh/libcp111-hooks.so /tmp/zoom.so
+    python3 nightfix/test_night.py /tmp/zoom.so
 
-## Remaining Delphi integration
+The Java test uses a synthetic HMI. The ARM test uses Unicorn with a mock
+phone. Neither establishes that the iPhone app accepts the command.
+On a stationary bench, check both directions, release, reversal and reconnect.
+Confirm the counters change and test Apple Maps, Google Maps and Waze
+separately. Verify the centre display is unchanged and that factory navigation
+still handles scale when the phone map is hidden.
 
-The current tree has no verified Delphi MapScale event source. Keep factory
-navigation handling intact. Pass a copy of each decoded event to zoom_dispatch
-on the session worker. Normalize release to zero and sign-extend the step byte.
-Use event=0 for periodic ticks. Keep one zeroed state per session and display.
-Reset on teardown, display change or loss of visibility. Set visible only while
-the cluster shows live CarPlay frames. A negotiated stream is insufficient.
-
-The caller supplies the negotiated cluster UUID and a synchronous submit
-callback. The callback must retain the dictionary if it queues asynchronous work.
-A return value of 1 means local submission succeeded, 0 means no submission,
-and -1 means construction or submission failed. Verify the actual scale on
-the cluster with an iPhone before enabling this in any build.
-
-The initial timing assumptions allow four pending steps and one command per
-180 ms during a gesture. A hold expires after two seconds without a new gesture.
-Check these values on a bench. Verify reversal, missed release, switching to
-the factory map, unplugging and reconnecting, and unchanged center display.
+References: [NavSD and CarPlay protocol](https://github.com/1mikew/mst2-altscreen-carplay/blob/main/docs/CLUSTER-ZOOM.md)
+and [WheelZoom counter format](https://github.com/orzech1994/mst2d-carplay-aid/blob/main/hmi/src/mst2/eu/cluster/WheelZoom.java).

@@ -8,7 +8,7 @@
  * The HMI expands holds into steps. Never generate extra holds here.
  * Zero one reader per session and display. Poll from the session worker
  * instead of supplying direct NavSD events. No HMI producer is installed. */
-#define WHEEL_ZOOM_PATH "/dev/shmem/mst2-eu-zoom"
+#include "counts.h"
 struct wheel_reader {
     unsigned in, out;
     uint32_t last;
@@ -26,14 +26,7 @@ static inline int wheel_poll_path(struct wheel_reader *r, struct navsd_zoom *z,
     if (fd < 0) goto reset;
     ssize_t n = read(fd, buf, sizeof buf);
     close(fd);
-    if (n != 18 || buf[8] != ' ' || buf[17] != '\n') goto reset;
-    for (int i = 0; i < 8; ++i) {
-        unsigned a = (unsigned)(buf[i] - '0');
-        unsigned b = (unsigned)(buf[i+9] - '0');
-        if (a > 9 || b > 9) goto reset;
-        in = in * 10 + a;
-        out = out * 10 + b;
-    }
+    if (!wheel_counts(buf, (int)n, &in, &out)) goto reset;
 
     /* Discard history after a restart, stale sample or counter rollover.
      * Opposite steps in one sample have no ordering, so cancel pairs. */
