@@ -1,0 +1,80 @@
+#include "zoom.h"
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+
+static int allocations, fail, live, writes, expected;
+static char dictionaries[2];
+static cp_ref alloc_ref(cp_ref p)
+{
+    if (++allocations == fail) return 0;
+    ++live;
+    return p;
+}
+static cp_ref dictionary(cp_ref a, long n, const void *k, const void *v)
+{
+    assert(!a && !n && !k && !v && allocations < 2);
+    return alloc_ref(&dictionaries[allocations]);
+}
+static cp_ref string(cp_ref a, const char *str, uint32_t encoding)
+{
+    assert(!a && encoding == 0x08000100u);
+    return alloc_ref((void *)str);
+}
+static void release(cp_ref obj) { assert(obj && live > 0); --live; }
+static int number(cp_ref obj, cp_ref key, int64_t value)
+{
+    assert(obj == dictionaries+1 && !strcmp(key,"zoomDirection") && value == expected);
+    return fail == 9;
+}
+static void set(cp_ref obj, cp_ref key, cp_ref value)
+{
+    if (!strcmp(key,"uuid")) assert(obj == dictionaries+1 && !strcmp(value,"cluster"));
+    else if (!strcmp(key,"type")) assert(obj == dictionaries && !strcmp(value,"changeMapZoomLevel"));
+    else assert(obj == dictionaries && !strcmp(key,"params") && value == dictionaries+1);
+    ++writes;
+}
+static int submits;
+static int submit(void *session, cp_ref cmd)
+{
+    assert(session == &submits && cmd == dictionaries);
+    return ++submits == 2;
+}
+int main(void)
+{
+    struct zoom_state s = {0};
+#define input(t,x) zoom_next(&s,t,1,1,x)
+#define tick(t) zoom_next(&s,t,1,0,0)
+    assert(input(0,1)==0 && tick(180)==-1 && input(181,-1)==1);
+    assert(input(182,1)==-1 && input(183,-1)==-1 && tick(361)==1);
+    assert(tick(550)==-1 && input(560,127)==0 && tick(561)==-1);
+    assert(tick(740)==0 && input(741,-128)==-1 && tick(920)==1);
+    assert(input(921,0)==-1 && tick(1120)==-1);
+    assert(input(1200,-128)==1 && tick(3200)==-1);
+    assert(input(3300,127)==0 && zoom_next(&s,3400,0,0,0)==-1 && tick(3600)==-1);
+    assert(input(3700,99)==-1 && zoom_next(&s,3800,0,1,1)==-1);
+    assert(input(UINT32_MAX-100,127)==0 && tick(78)==-1 && tick(79)==0);
+    assert(input(80,0)==-1 && input(81,1)==0);
+    for (int i=0;i<20;i++) assert(input(82+i,1)==-1);
+    for (int i=1;i<=4;i++) assert(tick(81+i*180)==0);
+    assert(tick(1000)==-1);
+    struct cp_cf cf = {.dictionary=dictionary,.string=string,.set=set,
+                       .set_i64=number,.release=release};
+    assert(!zoom_command(&cf,"",0) && !zoom_command(&cf,"cluster",-1));
+    for (expected=0;expected<=1;expected++) for (fail=0;fail<=9;fail++) {
+        allocations = writes = 0;
+        cp_ref cmd = zoom_command(&cf,"cluster",expected);
+        if (fail) assert(!cmd && !writes);
+        else { assert(cmd && writes==3); release(cmd); }
+        assert(!live);
+    }
+    s = (struct zoom_state){0};
+    expected = allocations = fail = 0;
+    assert(zoom_dispatch(&s,0,1,1,127,&cf,"cluster",&submits,submit)==1);
+    allocations = 0;
+    assert(zoom_dispatch(&s,180,1,0,0,&cf,"cluster",&submits,submit)==-1);
+    assert(zoom_dispatch(&s,360,1,0,0,&cf,"cluster",&submits,submit)==0);
+    assert(zoom_dispatch(&s,500,1,1,1,&cf,"cluster",0,submit)==0);
+    assert(submits==2 && !live);
+    puts("Cluster zoom state and command tests passed");
+}
