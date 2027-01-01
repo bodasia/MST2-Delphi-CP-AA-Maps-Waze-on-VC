@@ -1,4 +1,6 @@
-#include "navsd.h"
+#define _POSIX_C_SOURCE 200809L
+#include "wheel.h"
+#include <stdlib.h>
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -102,5 +104,35 @@ int main(void)
     assert(navsd_zoom_tick(&z,1200,1)==0);
     assert(navsd_zoom_event(&z,1300,1,45,1,257)==0);
     assert(submits==7 && !live);
+    /* Exercise the read-only WheelZoom file adapter with a real temp file. */
+    struct wheel_reader reader = {0};
+    char path[] = "/tmp/aanav-wheel-XXXXXX";
+    int fd = mkstemp(path);
+    assert(fd >= 0);
+    close(fd);
+#define SAMPLE(t,active,data,want) do { \
+    FILE *f = fopen(path,"wb"); assert(f); \
+    assert(fputs(data,f) >= 0 && fclose(f)==0); \
+    allocations = 0; \
+    assert(wheel_poll_path(&reader,&z,t,active,path)==want && !live); \
+} while (0)
+    expected = ZOOM_IN;
+    SAMPLE(0,1,"00000012 00000005\n",0);
+    SAMPLE(10,1,"00000014 00000005\n",1);
+    SAMPLE(50,1,"00000014 00000005\n",0);
+    SAMPLE(190,1,"00000014 00000005\n",1);
+    expected = ZOOM_OUT;
+    SAMPLE(400,1,"00000014 00000006\n",1);
+    SAMPLE(500,1,"00000014 ",0);
+    SAMPLE(700,1,"00000015 00000006\n",0);
+    SAMPLE(900,1,"00000001 00000000\n",0);
+    SAMPLE(950,1,"00000002 00000001\n",0);
+    SAMPLE(980,0,"00000003 00000001\n",0);
+    SAMPLE(990,1,"00000004 00000001\n",0);
+    SAMPLE(3100,1,"00000005 00000001\n",0);
+    SAMPLE(3200,1,"0000000x 00000001\n",0);
+    SAMPLE(3300,1,"00000006 00000001\nX",0);
+    assert(unlink(path)==0);
+    assert(wheel_poll_path(&reader,&z,3400,1,path)==0 && submits==10);
     puts("Cluster zoom state and command tests passed");
 }
