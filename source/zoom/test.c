@@ -1,4 +1,4 @@
-#include "zoom.h"
+#include "navsd.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -76,5 +76,31 @@ int main(void)
     assert(zoom_dispatch(&s,360,1,0,0,&cf,"cluster",&submits,submit)==0);
     assert(zoom_dispatch(&s,500,1,1,1,&cf,"cluster",0,submit)==0);
     assert(submits==2 && !live);
+    /* Decoded NavSD events through the same mock session. */
+    struct navsd_zoom z = {.cf=&cf, .cluster_uuid="cluster",
+                           .session=&submits, .submit=submit};
+    submits = 2; /* The mock rejects its second call above. */
+    allocations = 0;
+    expected = ZOOM_OUT;
+    assert(navsd_zoom_event(&z,0,1,44,1,1)==0);
+    assert(navsd_zoom_event(&z,1,1,45,1,255)==1);
+    allocations = 0;
+    assert(navsd_zoom_event(&z,200,1,45,2,128)==1);
+    allocations = 0;
+    assert(navsd_zoom_tick(&z,380,1)==1);
+    assert(navsd_zoom_event(&z,381,1,45,5,128)==0);
+    assert(navsd_zoom_tick(&z,600,1)==0);
+    expected = ZOOM_IN;
+    allocations = 0;
+    assert(navsd_zoom_event(&z,610,1,45,2,127)==1);
+    assert(navsd_zoom_event(&z,620,1,45,1,127)==0);
+    assert(navsd_zoom_tick(&z,900,1)==0);
+    allocations = 0;
+    expected = ZOOM_OUT;
+    assert(navsd_zoom_event(&z,910,1,45,2,-128)==1);
+    assert(navsd_zoom_tick(&z,920,0)==0);
+    assert(navsd_zoom_tick(&z,1200,1)==0);
+    assert(navsd_zoom_event(&z,1300,1,45,1,257)==0);
+    assert(submits==7 && !live);
     puts("Cluster zoom state and command tests passed");
 }
